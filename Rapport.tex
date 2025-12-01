@@ -1,0 +1,263 @@
+\documentclass[a4paper,12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{pgfplots}
+\usepackage{hyperref}
+\usepackage{setspace}
+\pgfplotsset{compat=1.18}
+\onehalfspacing
+
+\geometry{a4paper, margin=2.5cm}
+
+\title{Étude de Performance\\Comparaison des Technologies d’API\\REST $\bullet$ SOAP $\bullet$ GraphQL $\bullet$ gRPC}
+\author{TAHIRI Oussama}
+\date{20 décembre 2025}
+
+\begin{document}
+
+\begin{titlepage}
+    \centering
+    \vspace*{1cm}
+    
+    {\Huge \textbf{Étude de Performance}}
+    
+    \vspace{0.5cm}
+    {\Large Comparaison des Technologies d’API\\REST $\bullet$ SOAP $\bullet$ GraphQL $\bullet$ gRPC}
+    
+    \vspace{1.5cm}
+    
+    {\Large \textbf{Cas d’Application :}\\Système de Gestion de Réservations Hôtelières}
+    
+    \vspace{2cm}
+    
+    \textbf{Réalisé par :}
+    
+    \vspace{0.5cm}
+    TAHIRI Oussama
+    
+    \vspace{2cm}
+    
+    \textbf{Date :} 20 décembre 2025
+    
+    \vspace{2cm}
+    
+    \textbf{Technologies :}
+    
+    \vspace{0.5cm}
+    Spring Boot 3.2.0 $\bullet$ Java 17 $\bullet$ MySQL 8.0\\
+    Apache JMeter 5.6.3 $\bullet$ Docker
+    
+    \vfill
+    
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+\section*{Métadonnées du Projet}
+
+\begin{tabular}{p{5cm} p{10cm}}
+    \textbf{Version du projet} & v1.0 \\
+    \textbf{Lien du repository} & GitHub \\
+    \textbf{License} & MIT License \\
+    \textbf{Système de versioning} & Git \\
+    \textbf{Langages et frameworks} & Java 17, Spring Boot 3.2.0, FastAPI, GraphQL, Apache CXF, gRPC \\
+    \textbf{Base de données} & MySQL 8.0 (Docker) \\
+    \textbf{Outils de test} & Apache JMeter 5.6.3, SoapUI, BloomRPC, ghz \\
+    \textbf{Environnement} & Docker Compose, Java 17+, Maven 3.9+ \\
+\end{tabular}
+\begin{center}
+Table 1 – Métadonnées techniques du projet
+\end{center}
+
+\newpage
+
+\section{Introduction}
+
+\subsection{Contexte}
+Dans un écosystème technologique moderne, le choix du protocole de communication impacte directement l’expérience utilisateur et les coûts d’infrastructure. Cette étude compare REST, SOAP, GraphQL et gRPC dans un contexte métier de gestion hôtelière.
+
+\subsection{Problématique}
+Comment ces technologies se comportent-elles face à une montée en charge critique (jusqu’à 1000 utilisateurs simultanés) en termes de latence et de débit ?
+
+\section{Résultats des Tests de Performance}
+
+\subsection{Tableau 1 : Latence Moyenne (ms)}
+La latence mesure le délai de réponse du serveur. Les valeurs "N/A" indiquent une impossibilité technique de traiter la charge ou un test non encore réalisé.
+
+\begin{center}
+\begin{tabular}{ccccc}
+\toprule
+\textbf{Utilisateurs} & \textbf{REST (ms)} & \textbf{SOAP (ms)} & \textbf{GraphQL (ms)} & \textbf{gRPC (ms)} \\
+\midrule
+10 & 31 & 1236 & 1900 & TBD \\
+100 & 185 & 12626 & 18471 & TBD \\
+500 & 4544 & N/A & 50987 & TBD \\
+1000 & 20158 & N/A & 91332 & TBD \\
+\bottomrule
+\end{tabular}
+\\ \vspace{0.2cm}
+Table 2 – Latence moyenne (ms) - Données réelles
+\end{center}
+
+\textbf{Analyse de la Latence :}
+\begin{itemize}
+    \item REST maintient une latence faible (31ms) sous charge légère, mais dépasse les 20 secondes à 1000 utilisateurs.
+    \item GraphQL présente un overhead massif dès le départ (1.9s), grimpant jusqu’à 91 secondes. Cela s’explique par la complexité du parsing du schéma et de l’exécution des résolveurs.
+    \item SOAP s’est avéré incapable de supporter une charge supérieure à 100 utilisateurs dans l’environnement de test actuel, générant des erreurs de timeout.
+\end{itemize}
+
+\subsection{Tableau 2 : Débit (req/s)}
+Le débit représente la capacité de traitement du système par seconde.
+
+\begin{center}
+\begin{tabular}{ccccc}
+\toprule
+\textbf{Utilisateurs} & \textbf{REST (req/s)} & \textbf{SOAP (req/s)} & \textbf{GraphQL (req/s)} & \textbf{gRPC (req/s)} \\
+\midrule
+10 & 21.5 & 6.1 & 4.2 & TBD \\
+100 & 12.3 & 5.6 & 4.1 & TBD \\
+500 & 33.3 & N/A & 6.8 & TBD \\
+1000 & 30.5 & N/A & 7.4 & TBD \\
+\bottomrule
+\end{tabular}
+\\ \vspace{0.2cm}
+Table 3 – Débit (requêtes/seconde) - Données réelles
+\end{center}
+
+\textbf{Analyse du Débit :}
+\begin{itemize}
+    \item REST montre une résilience supérieure, avec un pic à 33.3 req/s pour 500 utilisateurs.
+    \item GraphQL reste stable mais très faible, ne dépassant pas 7.4 req/s, ce qui confirme son inefficacité pour des opérations CRUD massives sans optimisation de cache.
+    \item SOAP chute à 0 req/s au-delà de 100 utilisateurs, indiquant une saturation totale des threads du serveur.
+\end{itemize}
+
+\newpage
+
+\section{Visualisations des Données}
+
+\subsection{Comparaison de la Latence (Échelle Logarithmique)}
+
+\begin{center}
+\begin{tikzpicture}
+\begin{semilogyaxis}[
+    title={Évolution de la Latence},
+    xlabel={Nombre de requêtes},
+    ylabel={Latence (ms)},
+    xmin=0, xmax=1100,
+    ymin=1, ymax=100000,
+    xtick={10, 100, 500, 1000},
+    legend pos=north west,
+    ymajorgrids=true,
+    grid style=dashed,
+]
+
+\addplot[
+    color=blue,
+    mark=square,
+    ]
+    coordinates {
+    (10,31)(100,185)(500,4544)(1000,20158)
+    };
+    \addlegendentry{REST}
+
+\addplot[
+    color=red,
+    mark=triangle,
+    ]
+    coordinates {
+    (10,1236)(100,12626)
+    };
+    \addlegendentry{SOAP}
+
+\addplot[
+    color=green,
+    mark=o,
+    ]
+    coordinates {
+    (10,1900)(100,18471)(500,50987)(1000,91332)
+    };
+    \addlegendentry{GraphQL}
+    
+\end{semilogyaxis}
+\end{tikzpicture}
+\\ \vspace{0.2cm}
+Figure 1 – Comparaison de la latence mesurée
+\end{center}
+
+
+\subsection{Comparaison du Débit (Throughput)}
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[
+    title={Capacité de traitement (req/s)},
+    xlabel={Utilisateurs},
+    ylabel={req/s},
+    xmin=0, xmax=1100,
+    ymin=0, ymax=40,
+    xtick={10, 100, 500, 1000},
+    legend pos=north west,
+    ymajorgrids=true,
+    grid style=dashed,
+]
+
+\addplot[
+    color=blue,
+    mark=square,
+    ]
+    coordinates {
+    (10,21.5)(100,12.3)(500,33.3)(1000,30.5)
+    };
+    \addlegendentry{REST}
+
+\addplot[
+    color=red,
+    mark=triangle,
+    ]
+    coordinates {
+    (10,6.1)(100,5.6)
+    };
+    \addlegendentry{SOAP}
+
+\addplot[
+    color=green,
+    mark=o,
+    ]
+    coordinates {
+    (10,4.2)(100,4.1)(500,6.8)(1000,7.4)
+    };
+    \addlegendentry{GraphQL}
+    
+\end{axis}
+\end{tikzpicture}
+\\ \vspace{0.2cm}
+Figure 2 – Comparaison du débit mesuré
+\end{center}
+
+\section{Synthèse et Recommandations}
+
+\subsection{Comparaison Technique}
+
+\begin{center}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Critère} & \textbf{REST} & \textbf{SOAP} & \textbf{GraphQL} & \textbf{gRPC} \\
+\midrule
+Performance (Latence) & Excellente & Médiocre & Faible & TBD \\
+Scalabilité & Élevée & Très Faible & Moyenne & TBD \\
+Complexité & Faible & Élevée & Moyenne & Élevée \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Conclusion}
+Les résultats montrent que pour un système de réservations hôtelières standard, REST offre le meilleur compromis entre simplicité et performance sous charge. GraphQL nécessite une infrastructure beaucoup plus puissante ou des optimisations de type "Data Loader" pour réduire la latence observée. L’absence de résultats concluants pour SOAP à haute charge confirme son obsolescence pour des systèmes web hautement scalables sans configurations serveurs massives.
+
+Note : Les tests gRPC seront intégrés dans la version 1.1 de ce rapport dès finalisation des benchmarks.
+
+\end{document}
